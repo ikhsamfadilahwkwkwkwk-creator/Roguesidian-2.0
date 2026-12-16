@@ -1,0 +1,21 @@
+{
+  "name": "roguesidian-app",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Roguesidian - obsidian siege roguelite: 210 soldiers, 6 cursed maps, Siege Decrees (offline-first, Capacitor Android).",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "assets": "python3 tools/gen_assets.py",
+    "prepare:www": "node tools/prepare-www.js",
+    "patch:android": "node tools/patch-android.js",
+    "sim": "node tools/sim.js 5 0",
+    "stress": "node tools/stress.js",
+    "verify": "python3 tools/verify.py",
+    "sync": "node tools/prepare-www.js && npx cap sync android && node tools/patch-android.js"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2",
+    "@capacitor/core": "^6.1.2"
+  }
+}

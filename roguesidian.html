@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Roguesidian</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0a0610">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Roguesidian">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16.png">
+<link rel="shortcut icon" href="assets/icons/favicon.ico">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="src/styles.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="btn-pause" class="pixbtn" hidden aria-label="Pause"><i></i><i></i></button>
+<div id="safeprobe" aria-hidden="true"></div>
+
+<!-- PREP (hub between runs) -->
+<section id="prep" class="screen" hidden>
+  <header class="bar1 gothic">
+    <nav id="stage-tabs" class="tabs"></nav>
+    <div id="p-info"></div>
+    <div class="cur"><img src="assets/ui/currency/crown_3x.png" alt=""><b id="p-crowns">0</b><img src="assets/ui/currency/coin_3x.png" alt=""><b id="p-coins">0</b><img src="assets/ui/currency/shard_3x.png" alt=""><b id="p-shards">0</b><span id="p-sig" hidden><img src="assets/rs/ui/sigil.png" alt=""><b id="p-sigils">0</b></span></div>
+    <button id="btn-snd" class="btn sm">SND</button>
+    <button id="btn-rst" class="btn sm">RST</button>
+  </header>
+  <div id="elrow"></div>
+  <div id="eltip" class="frame" hidden></div>
+  <footer class="actions gothic">
+    <button id="btn-slots" class="btn">SLOTS</button>
+    <button id="btn-skills" class="btn">SKILLS</button>
+    <button id="btn-recruit" class="btn">RECRUIT</button>
+    <button id="btn-start" class="cta" aria-label="Start run"><img src="assets/ui/buttons/cta_primary_3x.png" alt="START RUN"></button>
+  </footer>
+  <div id="by">BY IKHSAN FADILAH</div>
+</section>
+
+<!-- SLOTS -->
+<section id="slots" class="panel" hidden>
+  <header class="hdr gothic"><b id="sl-title">SLOTS</b><span class="sp"></span><span class="cur2"><img src="assets/ui/currency/shard_3x.png" alt=""><b id="sl-shards">0</b><span id="sl-sig" hidden><img src="assets/rs/ui/sigil.png" alt=""><b id="sl-sigils">0</b></span></span><button class="btn sm" id="btn-myth" data-act="myth" hidden>ASCEND</button><button class="btn sm" data-act="merge">MERGE x3</button><button class="btn sm" id="sl-salv" data-act="salvmode">SALVAGE</button><button class="btn sm x" data-act="close">X</button></header>
+  <div class="slbody">
+    <div class="slleft">
+      <div id="sl-slots"></div>
+      <div id="sl-inspect" class="frame"></div>
+    </div>
+    <div class="slright">
+      <div id="sl-filters"></div>
+      <div id="sl-grid"></div>
+      <div id="sl-salvbar" class="frame" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" class="panel" hidden>
+  <header class="hdr gothic"><b>SKILLS</b><span class="sp"></span><span class="cur2"><img src="assets/ui/currency/crown_3x.png" alt=""><b id="sk-crowns">0</b><img src="assets/ui/currency/coin_3x.png" alt=""><b id="sk-coins">0</b></span><button class="btn sm" data-act="center">CENTER</button><button class="btn sm x" data-act="close">X</button></header>
+  <canvas id="tree"></canvas>
+  <footer id="sk-detail" class="frame"></footer>
+</section>
+
+<!-- MYTHICAL ASCENSION (hidden until the first Mythical soldier is obtained) -->
+<section id="myth" class="panel" hidden>
+  <header class="hdr gothic"><b>MYTHICAL ASCENSION</b><span class="sp"></span><span class="cur2"><img src="assets/rs/ui/sigil.png" alt=""><b id="mt-sigils">0</b></span><button class="btn sm x" data-act="close">X</button></header>
+  <div id="mt-list"></div>
+</section>
+
+<!-- RECRUIT -->
+<section id="recruit" class="modal" hidden>
+  <div class="mbox frame">
+    <div id="rc-card"></div>
+    <div id="rc-info"></div>
+    <div class="mrow"><button class="btn" data-act="again" id="rc-again">RECRUIT</button><button class="btn" data-act="close">CLOSE</button></div>
+  </div>
+</section>
+
+<!-- PAUSE -->
+<section id="pause" class="modal" hidden>
+  <div class="mbox frame">
+    <h2>PAUSED</h2>
+    <div class="mrow col">
+      <button class="btn" data-act="resume">RESUME</button>
+      <button class="btn" data-act="snd" id="pz-snd">SOUND: ON</button>
+      <button class="btn" data-act="touch" id="pz-touch">TOUCH: OFFSET</button>
+      <button class="btn warn" data-act="retreat">RETREAT</button>
+    </div>
+  </div>
+</section>
+
+<!-- SIEGE DECREE / FATE ROLL (replaces the old pure-buff boon pick) -->
+<section id="fate" class="modal" hidden>
+  <div class="mbox wide frame">
+    <h2 id="ft-title">WAVE CLEARED</h2>
+    <div id="ft-banner" class="banner"><span id="ft-kind">FATE ROLL</span><b id="ft-name">...</b><span id="ft-desc"></span><span id="ft-reward"></span></div>
+    <div class="mrow"><button class="btn go" id="ft-go" data-act="fate" disabled>ROLLING...</button></div>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="modal" hidden>
+  <div class="mbox frame">
+    <h2 id="rs-title">DEFEAT</h2>
+    <div id="rs-body"></div>
+    <div class="mrow"><button class="btn" data-act="again">RUN AGAIN</button><button class="btn" data-act="menu">MENU</button></div>
+  </div>
+</section>
+
+<!-- LOADING: flickering torches + citadel silhouette -->
+<div id="boot">
+  <div class="scene">
+    <i class="torch l"></i><img class="silh" src="assets/rs/ui/loading_castle.png" alt=""><i class="torch r"></i>
+    <i class="ember e1"></i><i class="ember e2"></i><i class="ember e3"></i>
+  </div>
+  <h1>ROGUESIDIAN</h1>
+  <div id="boot-bar"><i></i></div>
+  <p id="boot-tip">LOADING THE CITADEL...</p>
+</div>
+
+<script src="src/util.js"></script>
+<script src="src/roster_data.js"></script>
+<script src="src/assetlist.js"></script>
+<script src="src/castle_data.js"></script>
+<script src="src/data.js"></script>
+<script src="src/save.js"></script>
+<script src="src/audio.js"></script>
+<script src="src/assets.js"></script>
+<script src="src/battle.js"></script>
+<script src="src/render.js"></script>
+<script src="src/input.js"></script>
+<script src="src/skilltree.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/game.js"></script>
+</body>
+</html>
