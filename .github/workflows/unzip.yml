@@ -1,0 +1,20 @@
+name: Unzip Roguesidian
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip into repo root
+        run: |
+          unzip -o roguesidian-repo.zip -x build-apk.yml
+          rm roguesidian-repo.zip
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "Roguesidian v2" || echo "nothing to commit"
+          git push
